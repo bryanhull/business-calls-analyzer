@@ -1,0 +1,69 @@
+# Runtime media and generated audio
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.aac
+*.aif
+*.aiff
+*.opus
+*.mp4
+*.mov
+*.mkv
+*.webm
+
+# Databases, exports, and runtime state
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.jsonl
+*.csv
+*.tsv
+*.parquet
+*.log
+data/
+media/
+recordings/
+transcripts/
+
+# Generated previews and exports
+demo-preview.html
+*-preview.html
+export/
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node dependencies and test output
+node_modules/
+coverage/
+
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.crt
+secrets/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

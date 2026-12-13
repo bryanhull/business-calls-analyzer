@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement to the synthetic Call Review demo.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not include real call data, recordings, transcripts, personal
+        data, PHI, credentials, private hostnames, or home paths.** This project
+        currently runs only on synthetic data; generic adapter proposals need
+        an authorization design and must keep real configuration private.
+  - type: checkboxes
+    id: data-safety
+    attributes:
+      label: Data safety
+      options:
+        - label: I confirm this request contains no real data, personal data, PHI, credentials, or private identifiers.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the demo limitation, using fictional examples only.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Keep the runtime standard-library-only and the data synthetic.
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundary
+    attributes:
+      label: Public boundary
+      options:
+        - label: This request does not connect real data or service credentials to the unauthenticated demo.
+          required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

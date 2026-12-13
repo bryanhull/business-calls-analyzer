@@ -1,0 +1,20 @@
+/* Neutral design tokens for the Call Review community demo. */
+:root {
+  color-scheme: light;
+  --cr-ink: #17212b;
+  --cr-muted: #52606d;
+  --cr-line: #d5dde5;
+  --cr-control-border: #7b8794;
+  --cr-page: #f4f6f8;
+  --cr-surface: #ffffff;
+  --cr-accent: #245c73;
+  --cr-accent-strong: #173f4f;
+  --cr-accent-tint: #e7f0f3;
+  --cr-match-tint: #d9ebf0;
+  --cr-danger: #a83232;
+  --cr-danger-tint: #fdf1f1;
+  --cr-font-heading: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cr-font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --cr-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --cr-radius: 12px;
+}

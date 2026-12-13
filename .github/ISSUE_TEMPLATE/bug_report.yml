@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a defect in the synthetic Call Review demo.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not include real call recordings, transcripts, phone numbers,
+        names, customer data, protected health information (PHI), credentials,
+        private hostnames, or absolute home paths.** Use fictional sample values
+        only.
+  - type: checkboxes
+    id: data-safety
+    attributes:
+      label: Data safety
+      description: This repository accepts only synthetic demo reports.
+      options:
+        - label: I confirm this report contains no real data, personal data, PHI, credentials, or private identifiers.
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the behavior using fictional sample values only.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the demo URL path and fictional search terms, but no real data.
+      placeholder: |
+        1. Run python3 portal.py --port 8787
+        2. Search for "main entrance"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, FFmpeg version, browser. Do not include hostnames or private paths.
+  - type: textarea
+    id: tests
+    attributes:
+      label: Checks already run
+      description: List relevant test commands or "not run".

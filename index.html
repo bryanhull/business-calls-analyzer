@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Calls Analyzer · Synthetic demo</title>
+<link rel="stylesheet" href="/assets/tokens.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cr-page);color:var(--cr-ink);font:15px/1.5 var(--cr-font-body)}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default}
+a{color:var(--cr-accent)}:focus-visible{outline:2px solid var(--cr-accent);outline-offset:3px}
+header{border-bottom:1px solid var(--cr-line);background:var(--cr-surface)}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;column-gap:18px;padding:0 26px;max-width:1260px;margin:auto}
+.wordmark{display:flex;align-items:center;gap:10px;padding:14px 0;color:var(--cr-ink);font:700 20px/1.2 var(--cr-font-heading);text-decoration:none}
+.wordmark svg{display:block;width:36px;height:36px;flex:none}
+.wordmark span{letter-spacing:-.01em}
+.badge{display:inline-block;padding:4px 10px;border:1px solid var(--cr-line);border-radius:99px;color:var(--cr-accent);background:var(--cr-accent-tint);font-size:12px;white-space:nowrap}
+main{max-width:1260px;margin:auto;padding:25px 26px 28px}
+.intro{border-left:4px solid var(--cr-accent);padding-left:14px}
+.eyebrow,.label{color:var(--cr-accent);font:600 12px/1.5 var(--cr-font-heading);letter-spacing:.055em;text-transform:uppercase}
+.intro h1{margin:3px 0;font:700 clamp(27px,4.8vw,43px)/1.15 var(--cr-font-heading)}
+.intro p{margin:6px 0 0;color:var(--cr-muted)}
+form{display:flex;align-items:end;flex-wrap:wrap;gap:10px;padding:15px;background:var(--cr-surface);border:1px solid var(--cr-line);border-radius:var(--cr-radius);margin:17px 0}
+label{display:grid;gap:5px;color:var(--cr-muted);font-size:13px;font-weight:700}
+.search{flex:1 1 205px;min-width:0}
+.date-field{display:grid;gap:5px}
+input,select{min-height:41px;padding:7px 10px;border:1px solid var(--cr-control-border);border-radius:7px;background:var(--cr-surface);color:var(--cr-ink);font-weight:400}
+.search input,.date-field input{width:100%;min-width:0}
+input::placeholder{color:var(--cr-muted)}
+.control{min-height:36px;padding:5px 11px;border-radius:7px;border:1px solid var(--cr-control-border);background:var(--cr-surface);color:var(--cr-accent);font-weight:700}
+.control:hover:not(:disabled){background:var(--cr-accent-tint)}
+.control:disabled{color:var(--cr-muted);background:var(--cr-page);border-color:var(--cr-line)}
+.control.primary{border-color:var(--cr-accent);background:var(--cr-accent);color:var(--cr-surface)}
+.control.primary:hover{background:var(--cr-accent-strong)}
+form .control{min-height:41px}
+.form-note{flex-basis:100%;margin:0;color:var(--cr-muted);font-size:13px}
+.date-error{margin:4px 0 0;max-inline-size:20ch;color:var(--cr-danger);font-size:13px}
+.date-field input[aria-invalid=true]{border-color:var(--cr-danger)}
+.layout{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,1.8fr);align-items:start;gap:16px}
+.pane{min-width:0;background:var(--cr-surface);border:1px solid var(--cr-line);border-radius:var(--cr-radius);overflow:hidden}
+.pane--detail{overflow:visible}
+.pane-head{padding:12px 14px;border-bottom:1px solid var(--cr-line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.pane-head h2{margin:0;font:600 15px/1.5 var(--cr-font-heading);color:var(--cr-accent)}
+.pane-head span,.sub,.muted{color:var(--cr-muted);font-size:13px}
+#call-id{overflow-wrap:anywhere}
+.pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 13px;border-bottom:1px solid var(--cr-line)}
+.pagination[hidden]{display:none}
+.pagination .control{font-size:13px}
+.row{display:block;text-align:left;width:100%;color:var(--cr-ink);background:transparent;border:0;border-bottom:1px solid var(--cr-line);padding:11px 13px;border-left:3px solid transparent}
+.row:last-child{border-bottom:0}
+.row:hover,.row[aria-pressed=true]{background:var(--cr-accent-tint)}
+.row:focus-visible{outline-offset:-3px}
+.row[aria-pressed=true]{border-left-color:var(--cr-accent)}
+.row strong,.sub{display:block}
+.row .hint{display:block;margin-top:3px;font-size:12px;color:var(--cr-accent);overflow-wrap:anywhere}
+.row .pending{color:var(--cr-danger)}
+.detail{padding:15px 16px}
+.detail h2{margin:0 0 3px;font:700 clamp(20px,3vw,27px)/1.25 var(--cr-font-heading)}
+.detail h3{margin:0 0 3px;font:700 clamp(20px,3vw,27px)/1.25 var(--cr-font-heading)}
+.detail p{margin:4px 0 15px}
+.player{position:sticky;top:6px;z-index:2;border:1px solid var(--cr-control-border);border-radius:9px;background:var(--cr-page);padding:9px 11px;margin-bottom:16px}
+.player-controls,.match-controls{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:5px}
+.player .control,.player select{min-height:34px;font-size:13px}
+.player select{padding:4px 5px}
+.player .speed{display:flex;align-items:center;gap:5px}
+.match-controls{padding-top:5px;border-top:1px solid var(--cr-line)}
+.match-count{font-weight:700}
+.timeline{display:flex;gap:8px;align-items:center;margin:3px 0}
+.timeline input[type=range]{flex:1;min-width:0;min-height:26px;margin:0;padding:0;accent-color:var(--cr-accent)}
+.timeline span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.player-feedback{color:var(--cr-danger)}
+.seg{display:flex;align-items:start;gap:12px;text-align:left;width:100%;color:var(--cr-ink);background:transparent;border:0;border-top:1px solid var(--cr-line);padding:9px 7px;scroll-margin-top:15rem}
+.seg:hover,.seg[aria-current=true]{background:var(--cr-accent-tint)}
+.seg.hit{background:var(--cr-match-tint)}
+.seg[data-active-hit=true]{box-shadow:inset 3px 0 var(--cr-accent);padding-left:10px}
+.seg[aria-current=true] .stamp,.seg[data-active-hit=true] .stamp{text-decoration:underline}
+.seg span:last-child{overflow-wrap:anywhere}
+.stamp{flex:none;color:var(--cr-accent);font:600 12px/23px var(--cr-font-mono)}
+.empty{padding:14px;color:var(--cr-muted)}
+footer{color:var(--cr-muted);font-size:12px;margin:15px 0 0}
+.skip-link{position:absolute;inset-block-start:.5rem;inset-inline-start:.75rem;z-index:3;transform:translateY(calc(-100% - 1rem));background:var(--cr-surface);padding:.5rem .75rem;font-weight:700}
+.skip-link:focus{transform:none}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.bar{padding:0 14px}main{padding:20px 14px}.search{flex-basis:100%}.date-field{flex:1 1 115px;min-width:0}.detail{padding:12px}.player{padding:8px}.player-controls,.match-controls{gap:4px 6px}}
+@media(max-height:420px){.player{position:static}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-heading">Skip to main content</a>
+<header><div class="bar">
+<div class="wordmark" role="img" aria-label="Business Calls Analyzer">
+<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+<rect width="32" height="32" rx="7" fill="#16324f"></rect>
+<path d="M9 6h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-9l-6 4v-4a4 4 0 0 1-3-4V10a4 4 0 0 1 4-4Z" fill="#fff"></path>
+<path d="M11 13v5m5-8v11m5-8v5" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"></path>
+</svg>
+<span aria-hidden="true">Business Calls Analyzer</span>
+</div>
+<span class="badge">Synthetic demo · no live data</span>
+</div></header>
+<main>
+<div class="intro">
+<div class="eyebrow">Fictional recordings</div>
+<h1 id="main-heading" tabindex="-1">Call Review</h1>
+<p>Find a call, search what was said, and listen from the matching timestamp.</p>
+</div>
+<form id="search" method="get" action="/" autocomplete="off">
+<label class="search">Phone number or transcript phrase<input id="q" type="search" name="q" maxlength="100" placeholder="Try “main entrance” or 0103"></label>
+<div class="date-field"><label>From date<input name="from" type="date" aria-describedby="date-note"></label><p class="date-error" id="from-error" hidden></p></div>
+<div class="date-field"><label>To date<input name="to" type="date" aria-describedby="date-note"></label><p class="date-error" id="to-error" hidden></p></div>
+<label>Transcript status<select name="status"><option value="">Any status</option><option value="ready">Available</option><option value="pending">Not yet transcribed</option></select></label>
+<button class="control primary" type="submit">Search</button>
+<button class="control" type="reset">Clear</button>
+<p class="form-note" id="date-note">Demo records are dated 2026-12-08 through 2026-12-11. Both dates are included.</p>
+</form>
+<div class="layout">
+<section class="pane" aria-labelledby="history-heading">
+<div class="pane-head"><h2 id="history-heading">Call history</h2><span id="count" role="status"></span><a href="#recording-heading">Go to recording panel</a></div>
+<nav id="pagination" class="pagination" aria-label="Call history pages" hidden>
+<button class="control" id="prev-page" type="button" disabled>Previous</button>
+<span id="page-number" class="muted"></span>
+<button class="control" id="next-page" type="button" disabled>Next</button>
+</nav>
+<div id="results"></div>
+</section>
+<section class="pane pane--detail" aria-labelledby="recording-heading">
+<div class="pane-head"><h2 id="recording-heading" tabindex="-1">Recording &amp; transcript</h2><span id="call-id"></span></div>
+<div class="detail" id="detail">Loading sample calls…</div>
+</section>
+</div>
+<footer>Fictional call records and generated speech only. No real recordings, transcripts, or personal data are included.</footer>
+<noscript><p class="empty">This demo needs JavaScript to search the sample calls and play audio.</p></noscript>
+</main>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const form=$('#search'),results=$('#results'),detail=$('#detail'),count=$('#count'),cid=$('#call-id');
+const prevPage=$('#prev-page'),nextPage=$('#next-page');
+const pageSize='5';
+const dayPattern=/^(?!0000)\d{4}-\d{2}-\d{2}$/;
+const elem=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
+const control=(text,cls='')=>{const button=elem('button',text,`control ${cls}`.trim());button.type='button';return button};
+const time=s=>{const n=Math.floor(s);return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`};
+const phone=p=>p.length===10?`(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}`:p;
+const contacts=c=>[(c.phones??[]).filter(Boolean).map(phone).join(' / ')||'Phone unavailable',c.direction].filter(Boolean).join(' · ');
+const when=c=>[c.date,c.at].filter(Boolean).join(' ')||'Date unavailable';
+const clip=(at,duration)=>Math.min(duration,Math.max(0,at));
+let serial=0,stopPlayer=()=>{},submitted,pager;
+
+function isDay(day){
+  if(typeof day!=='string'||!dayPattern.test(day))return false;
+  const parsed=new Date(`${day}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===day;
+}
+function pageParams(filters,page){
+  return new URLSearchParams({...filters,page:String(page),pageSize});
+}
+function nativePlayer(c,audio,update){
+  audio.preload='none';audio.hidden=true;
+  let pending=0,disposed=false,atEnd=false,requested=0;
+  const position=()=>pending??audio.currentTime;
+  function applyTarget(){
+    if(pending===null||audio.readyState<1)return;
+    const target=clip(pending,Number.isFinite(audio.duration)?audio.duration:c.duration);
+    if(audio.currentTime!==target)audio.currentTime=target;
+    pending=null;
+  }
+  function redraw(error){if(!disposed)update(position(),!audio.paused&&!audio.ended,error);}
+  function seek(at){atEnd=false;pending=clip(at,c.duration);applyTarget();redraw();}
+  function play(){
+    if(audio.error||!audio.getAttribute('src')){
+      pending=position();audio.src=`/audio/${encodeURIComponent(c.id)}.wav`;
+    }
+    if(position()>=c.duration||atEnd)seek(0);
+    const action=++requested;
+    redraw('');
+    // Request play in the user gesture. Apply the queued seek once metadata arrives.
+    audio.play().catch(()=>{if(requested===action&&!audio.error)redraw('Unable to start playback. Try Play again.');});
+  }
+  audio.addEventListener('loadedmetadata',()=>{applyTarget();redraw();});
+  for(const event of ['play','pause','timeupdate','seeking'])audio.addEventListener(event,()=>redraw());
+  audio.addEventListener('ended',()=>{atEnd=true;redraw();});
+  audio.addEventListener('error',()=>redraw('The browser could not load the audio.'));
+  return {
+    position,seek,play,playing:()=>!audio.paused&&!audio.ended,
+    pause(){++requested;audio.pause();},
+    rate(value){audio.defaultPlaybackRate=value;audio.playbackRate=value;},
+    dispose(){disposed=true;++requested;audio.pause();audio.removeAttribute('src');audio.load();}
+  };
+}
+function buildPlayer(c,player,highlight){
+  const toggle=control('Play','primary'),back=control('Back 10 s'),speed=elem('label','Speed','speed'),rates=elem('select');
+  const actions=elem('div',undefined,'player-controls'),timeline=elem('div',undefined,'timeline');
+  const seek=elem('input'),clock=elem('span',undefined,'muted'),feedback=elem('div',undefined,'muted player-feedback');
+  back.setAttribute('aria-label','Back 10 seconds');
+  for(const value of [.5,.75,1,1.25,1.5,2]){const option=elem('option',`${value}×`);option.value=value;rates.append(option);}
+  rates.value='1';speed.append(rates);actions.append(toggle,back,speed);
+  seek.type='range';seek.min=0;seek.max=c.duration;seek.step='.01';seek.value=0;seek.setAttribute('aria-label','Audio position');
+  clock.setAttribute('aria-hidden','true');feedback.setAttribute('role','status');timeline.append(seek,clock);
+  player.append(elem('div',`Demo audio · ${time(c.duration)}`,'label'),actions,timeline,feedback);
+  function update(at,playing,error){
+    const label=playing?'Pause':'Play';if(toggle.textContent!==label)toggle.textContent=label;
+    seek.value=at;
+    const position=`${time(at)} / ${time(c.duration)}`;
+    if(clock.textContent!==position){clock.textContent=position;seek.setAttribute('aria-valuetext',`${time(at)} of ${time(c.duration)}`);}
+    if(error!==undefined)feedback.textContent=error;
+    highlight(at);
+  }
+  const audio=elem('audio');
+  const transport=nativePlayer(c,audio,update);
+  player.append(audio);
+  toggle.addEventListener('click',()=>transport.playing()?transport.pause():transport.play());
+  back.addEventListener('click',()=>transport.seek(transport.position()-10));
+  rates.addEventListener('change',()=>transport.rate(Number(rates.value)));
+  seek.addEventListener('input',()=>transport.seek(Number(seek.value)));
+  update(0,false);
+  return transport;
+}
+function revealMatch(target,player){
+  requestAnimationFrame(()=>{
+    if(!target.isConnected)return;
+    const rect=target.getBoundingClientRect(),panel=player.getBoundingClientRect();
+    const clear=getComputedStyle(player).position==='sticky'?panel.height+14:8;
+    if(rect.top<clear||rect.bottom>window.innerHeight){
+      window.scrollBy({top:rect.top-clear,behavior:'instant'});
+    }
+  });
+}
+function showCall(c){
+  stopPlayer();stopPlayer=()=>{};
+  cid.textContent=c?.id??'';detail.replaceChildren();
+  if(!c){detail.append(elem('p','Try a different phrase, number, or filter.','muted'));return;}
+  const title=elem('h3',c.title),meta=elem('p',`${when(c)} · ${contacts(c)}`,'muted');
+  const player=elem('div',undefined,'player'),targets=[];
+  player.setAttribute('role','group');player.setAttribute('aria-label','Recording playback');
+  detail.append(title,meta,player);
+  let activeSegment=-1;
+  const highlight=at=>{
+    const index=c.segments.findIndex(seg=>at>=seg.start&&at<seg.end);
+    if(index===activeSegment)return;
+    targets[activeSegment]?.removeAttribute('aria-current');
+    targets[index]?.setAttribute('aria-current','true');activeSegment=index;
+  };
+  const transport=buildPlayer(c,player,highlight);stopPlayer=transport.dispose;
+  if(!c.segments.length){detail.append(elem('p','This call does not have a transcript yet.','muted'));return;}
+  const hits=(c.hits??[]).filter(index=>Number.isInteger(index)&&c.segments[index]);
+  const hitSet=new Set(hits),matched=elem('span',undefined,'match-count muted');
+  const previous=control('Previous match'),next=control('Next match'),show=control('Show match');
+  previous.setAttribute('aria-label','Previous search match');next.setAttribute('aria-label','Next search match');matched.setAttribute('role','status');
+  let matchIndex=-1;
+  function selectMatch(index,reveal=true){
+    if(index<0||index>=hits.length)return;
+    if(matchIndex>=0)delete targets[hits[matchIndex]].dataset.activeHit;
+    matchIndex=index;targets[hits[index]].dataset.activeHit='true';
+    matched.textContent=`Match ${index+1} of ${hits.length}`;
+    previous.setAttribute('aria-disabled',String(index===0));
+    next.setAttribute('aria-disabled',String(index===hits.length-1));
+    transport.seek(c.segments[hits[index]].start);
+    if(reveal)revealMatch(targets[hits[index]],player);
+  }
+  if(hits.length){
+    const navigation=elem('div',undefined,'match-controls');navigation.append(matched,previous,next,show);player.append(navigation);
+    previous.addEventListener('click',()=>selectMatch(matchIndex-1));next.addEventListener('click',()=>selectMatch(matchIndex+1));
+    show.addEventListener('click',()=>targets[hits[matchIndex]]?.focus({preventScroll:true}));
+  }
+  detail.append(elem('p','Synthetic transcript · select a timestamp to play','muted'));
+  c.segments.forEach((seg,n)=>{
+    const button=elem('button',undefined,`seg${hitSet.has(n)?' hit':''}`);button.type='button';
+    button.append(elem('span',time(seg.start),'stamp'),elem('span',seg.text));
+    button.addEventListener('focus',()=>revealMatch(button,player));
+    button.addEventListener('click',()=>{
+      if(hitSet.has(n))selectMatch(hits.indexOf(n));else transport.seek(seg.start);
+      transport.play();
+    });
+    targets.push(button);detail.append(button);
+  });
+  activeSegment=-1;highlight(0);
+  // Cue on selection without scrolling away from the searcher's focus.
+  if(hits.length)selectMatch(0,false);
+}
+async function run(page){
+  const runId=++serial;
+  const filters={...submitted};
+  stopPlayer();stopPlayer=()=>{};
+  prevPage.disabled=nextPage.disabled=true;results.replaceChildren();cid.textContent='';
+  count.textContent=page===1?'Searching…':'Loading page…';detail.textContent='Loading call history…';
+  try{
+    const res=await fetch(`/api/calls?${pageParams(filters,page)}`);
+    if(!res.ok)throw Error('search');
+    const response=await res.json();
+    if(runId!==serial)return;
+    const {calls,total}=response,current=Number(response.page),size=Number(response.pageSize);
+    if(!Array.isArray(calls)||!Number.isSafeInteger(total)||total<0||!Number.isSafeInteger(current)||current<1||!Number.isSafeInteger(size)||size<1)throw Error('search');
+    const pages=Math.max(1,Math.ceil(total/size));
+    pager={current,pages};
+    if(current>pages&&page>pages){return run(pages);}
+    $('#pagination').hidden=pages===1;
+    $('#page-number').textContent=`Page ${current} of ${pages}`;
+    prevPage.disabled=current<=1;nextPage.disabled=current>=pages;
+    const start=(current-1)*size+1;
+    count.textContent=calls.length?`${start}–${start+calls.length-1} of ${total} ${total===1?'call':'calls'}`:`${total} ${total===1?'call':'calls'}`;
+    if(!calls.length){results.append(elem('p','No matching calls.','empty'));showCall(null);return;}
+    calls.forEach((c,i)=>{
+      const button=elem('button',undefined,'row');button.type='button';button.setAttribute('aria-pressed',String(i===0));
+      button.append(elem('strong',c.title),elem('span',`${when(c)} · ${time(c.duration)}`,'sub'),elem('span',contacts(c),'sub'));
+      const first=c.hits?.[0],segment=c.segments?.[first];
+      if(segment)button.append(elem('span',segment.text?`${time(segment.start)} · ${segment.text}`:time(segment.start),'hint'));
+      else if(!c.segments?.length)button.append(elem('span','No transcript','hint pending'));
+      button.addEventListener('click',()=>{for(const b of results.children)b.setAttribute('aria-pressed',String(b===button));showCall(c);});
+      results.append(button);
+    });
+    showCall(calls[0]);
+  }catch{
+    if(runId===serial){
+      count.textContent='Search unavailable';$('#pagination').hidden=true;pager=null;results.replaceChildren();
+      detail.textContent='Could not load matching calls. Try Search again.';
+    }
+  }
+}
+function submitSearch(){
+  const {q,from,to,status}=form.elements;
+  from.setCustomValidity(from.value&&!isDay(from.value)?'Enter a valid start date.':'');
+  to.setCustomValidity(to.value&&!isDay(to.value)?'Enter a valid end date.':from.value&&to.value&&from.value>to.value?'To date must be on or after From date.':'');
+  if(!form.reportValidity())return;
+  submitted={q:q.value,from:from.value,to:to.value,status:status.value};
+  pager=null;
+  run(1);
+}
+function initialize(){
+  const query=new URLSearchParams(location.search),requested=query.getAll('day');
+  if(requested.length===1&&isDay(requested[0]))form.elements.from.value=form.elements.to.value=requested[0];
+  const dates=[['from',$('#from-error')],['to',$('#to-error')]];
+  function clearDateErrors(){
+    for(const [name,message] of dates){
+      const field=form.elements[name];
+      field.setCustomValidity('');field.removeAttribute('aria-invalid');
+      field.setAttribute('aria-describedby','date-note');
+      message.hidden=true;message.textContent='';
+    }
+  }
+  for(const [name,message] of dates){
+    const field=form.elements[name];
+    field.addEventListener('input',clearDateErrors);
+    field.addEventListener('invalid',()=>{
+      message.textContent=field.validationMessage;
+      message.hidden=false;
+      field.setAttribute('aria-invalid','true');
+      field.setAttribute('aria-describedby',`date-note ${message.id}`);
+    });
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();submitSearch();});
+  form.addEventListener('reset',()=>{clearDateErrors();setTimeout(submitSearch,0);});
+  prevPage.addEventListener('click',()=>{if(pager&&pager.current>1)run(pager.current-1);});
+  nextPage.addEventListener('click',()=>{if(pager&&pager.current<pager.pages)run(pager.current+1);});
+  submitSearch();
+}
+initialize();
+</script>
+</body>
+</html>
