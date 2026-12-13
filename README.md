@@ -21,6 +21,31 @@ transcripts. It demonstrates:
 > **no authentication or real-data path**. It is a synthetic demo, not a
 > reference deployment.
 
+## Screenshots
+
+Actual screenshots of the public demo, using **entirely fictional calls and
+generated speech**. No live recordings, transcripts, or personal data are shown.
+
+### Call history and transcript review
+
+![Desktop call history with filters, playback controls, and a timestamped fictional transcript](docs/screenshots/01-desktop-overview.png)
+
+### Search and timestamp cueing
+
+Searching for **main entrance** highlights the matching transcript segment and
+cues playback to **0:03** without starting audio automatically.
+
+![Phrase search with a matching excerpt, highlighted transcript segment, and playback cued to 0:03](docs/screenshots/02-search-timestamp.png)
+
+<details>
+<summary>Mobile view (390px viewport)</summary>
+
+The same search, playback controls, and transcript in the responsive layout.
+
+<img src="docs/screenshots/03-mobile-search.png" alt="Mobile search and transcript layout with fictional call data" width="390">
+
+</details>
+
 ## Requirements
 
 - Python **3.11+** with the standard library and SQLite built with FTS5.

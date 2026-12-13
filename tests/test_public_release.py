@@ -6,6 +6,7 @@ before publication.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 import unittest
@@ -21,6 +22,14 @@ RUNTIME_SUFFIXES = {
     ".parquet", ".pyc", ".pyo", ".sqlite", ".sqlite3", ".tsv", ".wav", ".webm",
 }
 IGNORED_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv", "node_modules", "venv"}
+
+# User-reviewed synthetic screenshots only. Hashes bind publication to the
+# exact approved bytes; they do not replace visual/data-provenance review.
+APPROVED_SCREENSHOTS = {
+    "docs/screenshots/01-desktop-overview.png": "0af98d5b2efee88024bd4e76bb34ff908bdb466160f5250d67ea4f539d8d2761",
+    "docs/screenshots/02-search-timestamp.png": "97534902bb7bdd9e4a0523cbb3d6fa9f4c8fac042a500e833f5da571410a950c",
+    "docs/screenshots/03-mobile-search.png": "3f88cf551990937b53b3afc241f861c36fb4b2ddfe214b19fc5877ff7c845456",
+}
 
 CREDENTIAL_PATTERNS = (
     ("AWS access key", "AKIA" + r"[0-9A-Z]{16}"),
@@ -70,6 +79,10 @@ class PublicReleaseScan(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
             elif path.suffix.lower() in TEXT_SUFFIXES:
                 text = path.read_text(encoding="utf-8")
+            elif name in APPROVED_SCREENSHOTS:
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                 APPROVED_SCREENSHOTS[name], f"{name}: image changed; approval required")
+                continue
             elif path.suffix.lower() in {".png", ".ico"} and path.name in {"favicon.png", "favicon.ico"}:
                 continue
             else:
@@ -96,6 +109,16 @@ class PublicReleaseScan(unittest.TestCase):
                     if not any(part in IGNORED_DIRS for part in path.relative_to(ROOT).parts)
                     and path.is_symlink()]
         self.assertEqual(findings, [], "symlinks require explicit release review")
+
+    def test_approved_screenshots_are_present_and_documented(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name, digest in APPROVED_SCREENSHOTS.items():
+            with self.subTest(name=name):
+                data = (ROOT / name).read_bytes()
+                self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                self.assertIn(name, readme)
+        self.assertIn("entirely fictional calls", readme)
 
     def test_mit_license_is_present(self):
         license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
